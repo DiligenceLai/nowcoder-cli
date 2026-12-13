@@ -1,0 +1,56 @@
+# ── Python 构建与缓存产物 ─────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+wheels/
+*.egg-info/
+*.egg
+.eggs/
+.installed.cfg
+MANIFEST
+
+# 虚拟环境
+.venv/
+venv/
+ENV/
+env/
+.python-version
+
+# 测试 / 静态检查缓存
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ── 本地隐私与凭证（绝不入库）──────────────────────────
+# 任何抓取的 cookie / storage state / HAR
+*.har
+*cookies*.json
+*cookie*.raw.*
+storage_state*.json
+# 环境变量文件
+.env
+.env.*
+*.local
+
+# ── 本地调研/临时产物（不对外发布）────────────────────
+# 调研记录、抓包结果、第三方源码参考、代理运行时元数据
+research/
+.pi-subagents/
+*.tmp
+scratch/
+
+# ── 编辑器 / 操作系统 ─────────────────────────────────
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

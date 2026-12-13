@@ -1,0 +1,63 @@
+{
+  "success": true,
+  "code": 0,
+  "msg": "OK",
+  "data": {
+    "current": 1,
+    "size": 2,
+    "totalPage": 1,
+    "records": [
+      {
+        "rc_type": 201,
+        "data": {
+          "contentId": "2948892",
+          "contentType": 74,
+          "userId": 379472365,
+          "userBrief": {
+            "userId": 379472365,
+            "nickname": "算法打工人小旺",
+            "educationInfo": "中山大学"
+          },
+          "momentData": {
+            "id": 2948892,
+            "uuid": "88dc33cd63ea49e9adaaba5ad096536a",
+            "title": "字节多模态大模型算法岗实习一面",
+            "content": "第一行<br>第二行 <img src=\"x.png\" alt=\"微笑\">",
+            "createdAt": 1797135622000
+          },
+          "frequencyData": {
+            "likeCnt": 3,
+            "commentCnt": 5,
+            "viewCnt": 19
+          }
+        }
+      },
+      {
+        "rc_type": 207,
+        "data": {
+          "contentId": "827689925817458688",
+          "contentType": 250,
+          "userBrief": {
+            "userId": 502386590,
+            "nickname": "会编程的杰尼龟",
+            "educationInfo": ""
+          },
+          "contentData": {
+            "id": 827689925817458688,
+            "uuid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "entityId": 12345,
+            "title": "讨论帖标题",
+            "richText": "<p>正文段落</p><script>bad()</script>",
+            "authorId": 502386590,
+            "createTime": 1797135622000
+          },
+          "frequencyData": {
+            "likeCnt": 10,
+            "commentCnt": 2,
+            "viewCnt": 100
+          }
+        }
+      }
+    ]
+  }
+}
