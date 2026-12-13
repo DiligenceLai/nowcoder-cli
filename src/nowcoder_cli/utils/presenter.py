@@ -53,13 +53,14 @@ def render_posts(posts: Sequence[Post], title: str = "帖子列表") -> None:
         return
     table = Table(title=title, show_lines=False, expand=True)
     table.add_column("#", style="dim", width=3)
-    table.add_column("类型", width=8)
-    # 标题是唯一需要宽度的列：单行截断，避免在窄终端被压成竖排。
-    table.add_column("标题", ratio=4, no_wrap=True, overflow="ellipsis")
-    table.add_column("作者", width=10, no_wrap=True, overflow="ellipsis")
-    table.add_column("赞", justify="right", width=5)
-    table.add_column("评", justify="right", width=4)
+    table.add_column("类型", width=7)
+    # 标题占用剩余宽度：单行截断，避免在窄终端被压成竖排。
+    table.add_column("标题", ratio=1, no_wrap=True, overflow="ellipsis", min_width=18)
+    table.add_column("ID", width=10, no_wrap=True, overflow="ellipsis", style="dim")
+    table.add_column("赞", justify="right", width=4)
+    table.add_column("评", justify="right", width=3)
     table.add_column("时间", width=10)
+
     def _metric(value: int) -> str:
         return "-" if value is None or value < 0 else str(value)
 
@@ -68,12 +69,16 @@ def render_posts(posts: Sequence[Post], title: str = "帖子列表") -> None:
             str(p.rank),
             p.post_type,
             p.title[:60],
-            (p.author.name or "-")[:18],
+            p.id,
             _metric(p.likes),
             _metric(p.comments),
             p.time[:19],
         )
     console.print(table)
+    console.print(
+        "[dim]提示: 可用序号直接查看，例如 `nowcoder post view "
+        f"{posts[0].rank}`[/dim]"
+    )
 
 
 def render_detail(detail: PostDetail) -> None:

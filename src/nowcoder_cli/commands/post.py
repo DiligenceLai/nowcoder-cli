@@ -9,6 +9,7 @@ from ..client.content import parse_entity_ref
 from ..config import Config
 from ..errors import AuthMissingError, NowcoderError
 from ..models import EntityRef
+from ..utils import last_results
 from ..utils.cache import TTLCache
 from ..utils.credentials import require_t_cookie
 from ..utils.presenter import (
@@ -29,6 +30,17 @@ def _api(require_auth: bool = True) -> NowcoderAPI:
     config = Config.from_env()
     cookie = require_t_cookie() if require_auth else None
     return NowcoderAPI(config, t_cookie=cookie, cache=TTLCache(config.cache_dir / "api", config.cache_ttl_seconds))
+
+
+def _resolve_target(raw: str) -> str:
+    """允许直接用上次结果的序号，例如 `post view 3`。"""
+    text = raw.strip().lstrip("#")
+    if text.isdigit() and len(text) <= 2:
+        resolved = last_results.resolve(Config.from_env().config_dir, int(text))
+        if resolved:
+            console.print(f"[dim]序号 {text} → {resolved}[/dim]")
+            return resolved
+    return raw
 
 
 def _render_page_hint(result) -> None:
@@ -57,6 +69,7 @@ def list_posts(
     """按分类浏览帖子列表（支持 --page 翻页）。"""
     try:
         result = _api().list_posts(tag=tag, limit=limit, page=page)
+        last_results.save(Config.from_env().config_dir, result.posts, source=f"list:{tag}")
         if json_output:
             emit_json(
                 json_envelope(
@@ -100,6 +113,7 @@ def search_posts(
                 "建议连写关键词（如 [bold]字节跳动AI面经[/bold] 而非 [dim]字节 AI 面经[/dim]）。"
             )
         result = _api().search(query=query, limit=limit, page=page, tag=tag, order=order)
+        last_results.save(Config.from_env().config_dir, result.posts, source=f"search:{query}")
         if json_output:
             emit_json(
                 json_envelope(
@@ -122,7 +136,7 @@ def search_posts(
 
 @post_app.command("view")
 def view_post(
-    target: str | None = typer.Argument(None, help="数字 ID / UUID / URL，不传则交互选择"),
+    target: str | None = typer.Argument(None, help="序号(如 3) / 数字 ID / UUID / URL，不传则交互选择"),
     json_output: bool = typer.Option(False, "--json"),
 ) -> None:
     """查看帖子正文。"""
@@ -130,7 +144,7 @@ def view_post(
         api = _api()
         ref: EntityRef | None = None
         if target:
-            ref = parse_entity_ref(target)
+            ref = parse_entity_ref(_resolve_target(target))
         else:
             # Interactive selection from recent experience posts.
             import questionary
@@ -212,6 +226,7 @@ def trending_posts(
     """查看热门帖子（免登录）。"""
     try:
         posts = _api(require_auth=False).trending(limit=limit)
+        last_results.save(Config.from_env().config_dir, posts, source="trending")
         if json_output:
             emit_json(json_envelope([p.to_dict() for p in posts]))
         else:
@@ -222,7 +237,7 @@ def trending_posts(
 
 @post_app.command("comments")
 def post_comments(
-    target: str = typer.Argument(..., help="数字 ID / UUID / URL"),
+    target: str = typer.Argument(..., help="序号(如 3) / 数字 ID / UUID / URL"),
     page: int = typer.Option(1, "--page", min=1, help="页码"),
     limit: int = typer.Option(20, "--limit", min=1, max=100, help="本页最多显示条数"),
     order: str = typer.Option("hot", "--order", help="排序: hot（推荐）| latest（最新）"),
@@ -234,7 +249,7 @@ def post_comments(
             from ..errors import ArgumentError
 
             raise ArgumentError("--order must be hot or latest")
-        ref = parse_entity_ref(target)
+        ref = parse_entity_ref(_resolve_target(target))
         api = _api()
         result = api.comments(ref, page=page, limit=limit, order=order)
         if json_output:
@@ -254,6 +269,7 @@ def recommend_posts(
     """推荐流（免登录）。"""
     try:
         result = _api(require_auth=False).recommend(limit=limit, page=page)
+        last_results.save(Config.from_env().config_dir, result.posts, source="recommend")
         if json_output:
             emit_json(
                 json_envelope(

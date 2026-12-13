@@ -9,6 +9,7 @@
 - 纯原生 CLI：Typer + Rich + Questionary
 - 认证安全：仅存储最小化的 `t` Cookie 到系统钥匙串（keyring），不落盘明文
 - 覆盖范围：帖子、评论、推荐流、热搜、话题、创作者、未读、用户资料
+- 顺手引用：列表结果带 ID 列，`post view 3` / `post comments 3` 可直接引用上次结果的第 3 条
 - 搜索精度：`--tag 面经|内推|薪资` 过滤 + 关键词连写，显著提升相关性
 - 分页支持：`list`/`search` 通过 `--page` 翻页，JSON 中带 `total`/`total_pages`
 - 评论只读：`post comments` 支持分页与 hot/latest 排序，兼容两种实体类型
@@ -47,6 +48,7 @@ nowcoder post search "华为面经" --limit 10 --page 1
 nowcoder post view 123456789012345678          # 数字 ID（讨论帖）
 nowcoder post view 0123456789abcdef0123456789abcdef  # UUID（动态）
 nowcoder post view https://www.nowcoder.com/discuss/123456789012345678
+nowcoder post view 1                            # 直接看上次结果的第 1 条
 nowcoder post view                              # 交互选择
 
 # 热搜 / 热门（免登录）
